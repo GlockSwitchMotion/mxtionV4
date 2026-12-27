@@ -26,7 +26,7 @@ local mainapi = {
 	Windows = {},
 	-- NEW: Transparency controls for overlay and glass effects
 	OverlayTransparency = {Value = 0.3},
-	GlassTransparency = {Value = 0.4}
+	GlassTransparency = {Value = 0.25}
 }
 
 local cloneref = cloneref or function(obj)
@@ -237,6 +237,9 @@ end
 function mainapi:UpdateOverlayEffects()
 	for _, category in self.Categories do
 		if category.Object then
+			if category.Object:IsA('GuiObject') then
+				category.Object.BackgroundTransparency = self.GlassTransparency.Value
+			end
 			local overlay = category.Object:FindFirstChild('CategoryOverlay')
 			if overlay then
 				overlay.ImageTransparency = self.OverlayTransparency.Value
@@ -3764,6 +3767,7 @@ function mainapi:CreateCategory(categorysettings)
 	window.Size = UDim2.fromOffset(220, 41)
 	window.Position = UDim2.fromOffset(236, 60)
 	window.BackgroundColor3 = uipallet.Main
+	window.BackgroundTransparency = mainapi.GlassTransparency.Value
 	window.AutoButtonColor = false
 	window.Visible = false
 	window.Text = ''
@@ -8621,5 +8625,10 @@ function mainapi:CreateGlassTransparencySlider(parent, position)
 	
 	return slider
 end
+
+-- Keep the glass style fixed at 25% without exposing a setting.
+task.defer(function()
+	pcall(function() mainapi:UpdateOverlayEffects() end)
+end)
 
 return mainapi
